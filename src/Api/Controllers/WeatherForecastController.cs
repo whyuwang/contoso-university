@@ -1,6 +1,8 @@
+using Api;
+
 using Microsoft.AspNetCore.Mvc;
 
-namespace Api.Controllers;
+namespace ContosoUniversity.Api.Controllers;
 
 [ApiController]
 [Route("[controller]")]
