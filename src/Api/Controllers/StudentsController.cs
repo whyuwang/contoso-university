@@ -10,9 +10,25 @@ namespace ContosoUniversity.Api.Controllers;
 public class StudentsController(ApplicationDbContext context) : ApiControllerBase
 {
     [HttpGet]
-    public async Task<ActionResult<IReadOnlyList<StudentListResponse>>> GetStudents()
+    public async Task<ActionResult<IReadOnlyList<StudentListResponse>>> GetStudents(string? sortOrder, string? searchString)
     {
-        var students = await context.Students
+        var query = context.Students.AsQueryable();
+
+        query = sortOrder switch
+        {
+            "name_desc" => query.OrderByDescending(s => s.LastName),
+            "date" => query.OrderBy(s => s.EnrollmentDate),
+            "date_desc" => query.OrderByDescending(s => s.EnrollmentDate),
+            _ => query.OrderBy(s => s.LastName),
+        };
+
+        if (!string.IsNullOrWhiteSpace(searchString))
+        {
+            query = query.Where(s
+                => s.LastName.Contains(searchString) || s.FirstName.Contains(searchString));
+        }
+
+        var students = await query
             .Select(s => new StudentListResponse(
                 s.Id,
                 s.LastName,
